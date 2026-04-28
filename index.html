@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+   <head>
+      <style>
+         body {
+         margin: 0;
+         padding: 0;
+         }
+         h2,
+         h3 {
+         margin: 10px;
+         font-size: 18px;
+         }
+         h3 {
+         font-size: 16px;
+         }
+         p {
+         margin: 10px;
+         }
+         /**
+         * Create a position for the map
+         * on the page */
+         #map {
+         position: absolute;
+         top: 0;
+         bottom: 0;
+         width: 100%;
+         }
+         /**
+         * Set rules for how the map overlays
+         * (information box and legend) will be displayed
+         * on the page. */
+         .map-overlay {
+         position: absolute;
+         bottom: 0;
+         right: 0;
+         background: #fff;
+         margin-right: 20px;
+         font-family: Arial, sans-serif;
+         overflow: auto;
+         border-radius: 3px;
+         }
+         #features {
+         top: 0;
+         height: 140px;
+         margin-top: 20px;
+         width: 250px;
+         }
+         #legend {
+         padding: 10px;
+         box-shadow: 0 1px 2px rgba(0 0 0 0.1);
+         line-height: 18px;
+         height: 110px;
+         margin-bottom: 40px;
+         width: 125px;
+         }
+         .legend-key {
+         display: inline-block;
+         border-radius: 20%;
+         width: 10px;
+         height: 10px;
+         margin-right: 5px;
+         }
+      </style>
+      <script src="https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.js"></script>
+      <link
+         href="https://api.mapbox.com/mapbox-gl-js/v3.14.0/mapbox-gl.css"
+         rel="stylesheet"
+         />
+   </head>
+   <body>
+      <div id="map"></div>
+      <div class="map-overlay" id="features">
+         <h2>Massachusetts Population Change from 2010 - 2020</h2>
+         <div id="pd">
+            <p>Zoom in and hover over a town!</p>
+         </div>
+      </div>
+      <div class="map-overlay" id="legend"></div>
+      <script>
+         mapboxgl.accessToken = 'pk.eyJ1IjoibWRpY2tpbnNvbjA0IiwiYSI6ImNtbmYyMmw4djA1anMyd29qcDBrcWtidGQifQ.q4jwdoAQRUIhvqOalkDjtA';
+         const map = new mapboxgl.Map({
+         container: 'map', // container id
+         style: 'mapbox://styles/mdickinson04/cmnnfpith001t01s14v2f9how'
+         });
+         map.on('load', () => {
+         const layers = [
+         '-1642 - 0',
+         '0-2,000',
+         '2,000 - 5,000',
+         '5,000 - 20,000',
+         '20,000-50,000',
+         '50,000 +',
+         ];
+         const colors = [
+         '#68bffd',
+         '#b8f5fe',
+         '#fea0a0',
+         '#fc5959',
+         '#ff1f1f',
+         '#a80000',
+         ];
+         // create legend
+         const legend = document.getElementById('legend');
+         
+         layers.forEach((layer, i) => {
+         const color = colors[i];
+         const item = document.createElement('div');
+         const key = document.createElement('span');
+         key.className = 'legend-key';
+         key.style.backgroundColor = color;
+         
+         map.on('mousemove', (event) => {
+         const towns = map.queryRenderedFeatures(event.point, {
+         layers: ['matowns-2rmntb']
+         });
+         document.getElementById('pd').innerHTML = towns.length
+         ? `<h3>${towns[0].properties.TOWN}</h3><p><strong><em>${towns[0].properties.POPCH10_20}</strong> people is the population change.</em></p>`
+         : `<p>Zoom in and hover over a town!</p>`;
+         });
+         
+         const value = document.createElement('span');
+         value.innerHTML = `${layer}`;
+         item.appendChild(key);
+         item.appendChild(value);
+         legend.appendChild(item);
+         });
+         map.getCanvas().style.cursor = 'default';
+         map.fitBounds([
+         [-73.5, 41.2],
+         [-69.9, 42.9]
+         ]);
+         });
+      </script>
+   </body>
+</html>
